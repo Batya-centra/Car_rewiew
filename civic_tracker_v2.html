@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honda Civic 79-ZP-LD — Трекер сделки</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --red: #ff3b3b;
+    --green: #00e676;
+    --orange: #ff9500;
+    --muted: #555;
+    --text: #e8e8e8;
+    --text2: #888;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 46px;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 4px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+    margin-right: 6px;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:0.3; }
+  }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CARDS GRID */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .card.full { grid-column: 1/-1; }
+  .card-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .card-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    line-height: 1;
+  }
+  .card-sub { font-size: 11px; color: var(--text2); margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+  .yellow { color: var(--accent); }
+  .red { color: var(--red); }
+  .green { color: var(--green); }
+  .orange { color: var(--orange); }
+
+  /* SECTION */
+  .section { margin-bottom: 24px; }
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* EXPENSE ROWS */
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row-left { flex: 1; min-width: 0; }
+  .row-name { font-size: 13px; font-weight: 600; }
+  .row-note { font-size: 10px; color: var(--text2); font-family: 'IBM Plex Mono', monospace; margin-top: 2px; }
+  .row-amt {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    font-size: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 1px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-left: 5px;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+  .b-done { background:#1a3a1a; color:var(--green); }
+  .b-todo { background:#3a1a1a; color:var(--red); }
+  .b-opt  { background:#2a2a00; color:#ccc87a; }
+  .b-ins  { background:#2a1a00; color:var(--orange); }
+
+  /* CHECKLIST */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .check-box.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .check-box.checked::after { content: '✓'; color: #000; font-size: 13px; font-weight: 700; }
+  .check-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .check-title.done { text-decoration: line-through; color: var(--muted); }
+  .check-desc { font-size: 11px; color: var(--text2); font-family: 'IBM Plex Mono', monospace; line-height: 1.5; }
+  .check-meta {
+    display: flex; gap: 8px; margin-top: 5px; flex-wrap: wrap;
+  }
+  .check-tag {
+    font-size: 9px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+  }
+  .ct-you { background:#0a1a2a; color:#4db8ff; }
+  .ct-friend { background:#0a2a1a; color:#4dff9a; }
+  .ct-both { background:#1a1a0a; color:#ffdd4d; }
+  .ct-free { background:#1a3a1a; color:var(--green); }
+  .ct-paid { background:#2a1a00; color:var(--orange); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-top { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .progress-label { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text2); }
+  .progress-pct { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--accent); }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* SIMULATOR */
+  .sim-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .sim-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .slider-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .slider-label { font-size:13px; color:var(--text2); }
+  .slider-val { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--accent); }
+  input[type=range] {
+    width:100%; -webkit-appearance:none; height:4px;
+    background:var(--border); border-radius:2px; outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; width:22px; height:22px;
+    background:var(--accent); border-radius:50%; cursor:pointer;
+  }
+  .range-hints { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; margin-top:4px; }
+
+  .sim-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .sim-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .sim-cell-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .sim-cell-val { font-family:'Bebas Neue',sans-serif; font-size:24px; }
+
+  /* MONTHS TOGGLE */
+  .month-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .m-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .m-btn.active { background: var(--surface2); border-color: var(--orange); color: var(--orange); }
+
+  /* INSURANCE TABLE */
+  .ins-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .ins-row:last-child { border-bottom: none; }
+  .ins-row.total { font-weight: 600; color: var(--red); margin-top: 4px; }
+
+  /* TIP BOXES */
+  .tip {
+    background: #111800;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .tip strong { color: var(--accent); }
+  .tip.warn { background: #1a0f00; border-color: var(--orange); }
+  .tip.warn strong { color: var(--orange); }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 20px; }
+  .timeline::before {
+    content:''; position:absolute; left:6px; top:0; bottom:0;
+    width:2px; background:var(--border);
+  }
+  .tl-item { position:relative; margin-bottom:20px; }
+  .tl-dot {
+    position:absolute; left:-20px; top:3px;
+    width:14px; height:14px; border-radius:50%;
+    border:2px solid var(--border);
+    background:var(--bg);
+  }
+  .tl-dot.done { background:var(--green); border-color:var(--green); }
+  .tl-dot.active { background:var(--accent); border-color:var(--accent); animation:pulse 1.5s infinite; }
+  .tl-week { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:3px; }
+  .tl-title { font-size:14px; font-weight:600; margin-bottom:3px; }
+  .tl-desc { font-size:11px; color:var(--text2); line-height:1.5; }
+
+  /* FOOTER */
+  .footer {
+    margin-top:32px; padding-top:16px;
+    border-top:1px solid var(--border);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px; color:var(--muted);
+    text-align:center; letter-spacing:1px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Флип-трекер · Honda Civic</div>
+  <h1>79-ZP-LD</h1>
+  <div class="sub">
+    <span class="status-dot"></span>
+    2008 · 1.3 Hybrid · 350 000 km · В процессе
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showPage('overview')">Обзор</button>
+  <button class="tab" onclick="showPage('expenses')">Расходы</button>
+  <button class="tab" onclick="showPage('tasks')">Задачи</button>
+  <button class="tab" onclick="showPage('simulator')">Симулятор</button>
+  <button class="tab" onclick="showPage('plan')">План</button>
+</div>
+
+<!-- ========== PAGE: OVERVIEW ========== -->
+<div class="page active" id="page-overview">
+
+  <div class="cards">
+    <div class="card danger" style="border-color:var(--red)">
+      <div class="card-label">Вложено сейчас</div>
+      <div class="card-val red">€2 127</div>
+      <div class="card-sub">все подтверждённые</div>
+    </div>
+    <div class="card" style="border-color:var(--orange)">
+      <div class="card-label">Страховка/мес</div>
+      <div class="card-val orange">€200</div>
+      <div class="card-sub">каждый месяц = −прибыль</div>
+    </div>
+    <div class="card full" id="ov-profit-card" style="border-color:var(--accent)">
+      <div class="card-label">Прибыль при продаже за <span id="ov-sale-lbl">€2 300</span></div>
+      <div class="card-val yellow" id="ov-profit-val">+€173</div>
+      <div class="card-sub" id="ov-profit-sub">🟢 В плюсе при текущих вложениях</div>
+    </div>
+  </div>
+
+  <!-- задачи прогресс -->
+  <div class="section">
+    <div class="section-title">⚡ Прогресс задач</div>
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-label">Выполнено задач</span>
+        <span class="progress-pct" id="ov-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="ov-bar" style="width:0%"></div></div>
+    </div>
+    <div id="ov-tasks-preview"></div>
+  </div>
+
+  <!-- страховка по месяцам -->
+  <div class="section">
+    <div class="section-title">🛡 Страховка — потери по месяцам</div>
+    <div class="ins-row"><span>Май 2026</span><span style="color:var(--red)">−€200</span></div>
+    <div class="ins-row"><span>Июнь 2026</span><span style="color:var(--red)">−€200</span></div>
+    <div class="ins-row"><span>Июль 2026</span><span style="color:var(--red)">−€200</span></div>
+    <div class="ins-row total"><span>Итого за 3 мес.</span><span>−€600</span></div>
+    <div style="margin-top:10px">
+      <div class="tip warn">
+        <strong>⚠ Каждая неделя промедления</strong> = −€50 из прибыли. Продать быстро важнее чем продать дорого.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== PAGE: EXPENSES ========== -->
+<div class="page" id="page-expenses">
+
+  <div class="section">
+    <div class="section-title">✅ Подтверждённые расходы (с чеками)</div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Покупка Honda Civic <span class="badge b-done">чек</span></div>
+        <div class="row-note">Van der Ven Auto's · 15.05.2026</div>
+      </div>
+      <div class="row-amt red">−€1 495</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Доплата дилеру <span class="badge b-done">чек</span></div>
+        <div class="row-note">Van der Ven Auto's · 14.05.2026</div>
+      </div>
+      <div class="row-amt red">−€295</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Мойка Intensief <span class="badge b-done">чек</span></div>
+        <div class="row-note">Washin7 Roosendaal · 17.05.2026</div>
+      </div>
+      <div class="row-amt red">−€17</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Средства для уборки <span class="badge b-done">чек</span></div>
+        <div class="row-note">Praxis · Valma, микрофибра, фары</div>
+      </div>
+      <div class="row-amt red">−€34</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Бензин (перегон) <span class="badge b-done">чек</span></div>
+        <div class="row-note">Esso Vissers · 33 л · 17.05.2026</div>
+      </div>
+      <div class="row-amt red">−€86</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Страховка май <span class="badge b-ins">текущая</span></div>
+        <div class="row-note">€200/мес · продолжается</div>
+      </div>
+      <div class="row-amt red">−€200</div>
+    </div>
+
+    <div class="row" style="border-top: 1px solid var(--accent); margin-top:4px; padding-top:14px">
+      <div class="row-left">
+        <div class="row-name" style="color:var(--accent); font-size:15px">ИТОГО ВЛОЖЕНО</div>
+      </div>
+      <div class="row-amt" style="color:var(--accent); font-size:16px">−€2 127</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">⏳ Предстоящие расходы</div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Материалы на арки <span class="badge b-todo">нужно</span></div>
+        <div class="row-note">Антикор Tectyl, грунт, краска B536P</div>
+      </div>
+      <div class="row-amt orange">~−€50</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">EGR клапан <span class="badge b-todo">если нужно</span></div>
+        <div class="row-note">Сначала почистить — возможно бесплатно</div>
+      </div>
+      <div class="row-amt orange">€0–40</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Натяжитель + ролик <span class="badge b-todo">нужно</span></div>
+        <div class="row-note">Dayco или Gates</div>
+      </div>
+      <div class="row-amt orange">~−€35</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">APK (техосмотр) <span class="badge b-todo">нужно</span></div>
+        <div class="row-note">Только после всех ремонтов</div>
+      </div>
+      <div class="row-amt orange">~−€40</div>
+    </div>
+
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name">Страховка июнь <span class="badge b-ins">если не продали</span></div>
+        <div class="row-note">Главный мотиватор продать быстро</div>
+      </div>
+      <div class="row-amt orange">−€200</div>
+    </div>
+
+    <div class="row" style="border-top: 1px solid var(--border); margin-top:4px; padding-top:14px">
+      <div class="row-left">
+        <div class="row-name" style="color:var(--text2)">Итого если продать в мае</div>
+      </div>
+      <div class="row-amt orange">+€125</div>
+    </div>
+    <div class="row">
+      <div class="row-left">
+        <div class="row-name" style="color:var(--text2)">Итого если продать в июне</div>
+      </div>
+      <div class="row-amt red">+€325</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== PAGE: TASKS ========== -->
+<div class="page" id="page-tasks">
+
+  <div class="section">
+    <div class="section-title">✅ Чеклист — нажми чтобы отметить</div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-label">Прогресс</span>
+        <span class="progress-pct" id="task-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="task-bar" style="width:0%"></div></div>
+    </div>
+
+    <div id="task-list"></div>
+  </div>
+
+</div>
+
+<!-- ========== PAGE: SIMULATOR ========== -->
+<div class="page" id="page-simulator">
+
+  <div class="sim-box">
+    <div class="sim-title">💰 Симулятор продажи</div>
+    <div class="slider-top">
+      <span class="slider-label">Цена продажи</span>
+      <span class="slider-val" id="sim-price-lbl">€2 300</span>
+    </div>
+    <input type="range" id="sim-slider" min="1000" max="3000" value="2300" step="50">
+    <div class="range-hints"><span>€1 000</span><span>€3 000</span></div>
+
+    <div style="margin-top:14px;">
+      <div class="sim-title">🗓 Месяцев до продажи (страховка)</div>
+      <div class="month-toggle">
+        <button class="m-btn active" onclick="setMonths(1,this)">1 мес.</button>
+        <button class="m-btn" onclick="setMonths(2,this)">2 мес.</button>
+        <button class="m-btn" onclick="setMonths(3,this)">3 мес.</button>
+      </div>
+    </div>
+
+    <div class="sim-results">
+      <div class="sim-cell">
+        <div class="sim-cell-label">Всего вложено</div>
+        <div class="sim-cell-val red" id="sim-total">€2 127</div>
+      </div>
+      <div class="sim-cell">
+        <div class="sim-cell-label">Прибыль / убыток</div>
+        <div class="sim-cell-val" id="sim-profit">—</div>
+      </div>
+      <div class="sim-cell">
+        <div class="sim-cell-label">Мин. цена безубытка</div>
+        <div class="sim-cell-val yellow" id="sim-breakeven">—</div>
+      </div>
+      <div class="sim-cell">
+        <div class="sim-cell-label">Вердикт</div>
+        <div class="sim-cell-val" id="sim-verdict" style="font-size:13px; padding-top:5px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <strong>Лучший сценарий:</strong> продать в течение 2 недель после APK за €2 200–2 300. Прибыль ~€50–170 при 1 месяце страховки.
+  </div>
+  <div class="tip warn">
+    <strong>Риск:</strong> каждый дополнительный месяц съедает €200. При продаже через 3 месяца нужно €2 727 чтобы выйти в ноль.
+  </div>
+
+</div>
+
+<!-- ========== PAGE: PLAN ========== -->
+<div class="page" id="page-plan">
+
+  <div class="section">
+    <div class="section-title">📅 Пошаговый план продажи</div>
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-week">Неделя 1 — Выполнено</div>
+        <div class="tl-title">Покупка и первичная подготовка</div>
+        <div class="tl-desc">Куплена машина, перегон, мойка, средства для чистки куплены</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot active"></div>
+        <div class="tl-week">Неделя 2 — Сейчас</div>
+        <div class="tl-title">Полировка фар + чистка EGR</div>
+        <div class="tl-desc">
+          Ты: полируешь фары набором Praxis (400→800→1500→2000→паста→лак)<br>
+          Друг: снимает EGR, чистит карбклинером, сбрасывает ошибку P0404
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Неделя 3</div>
+        <div class="tl-title">Арки + натяжитель</div>
+        <div class="tl-desc">
+          Друг: сварка заплатки на арках, антикор Tectyl, грунт+краска B536P<br>
+          Друг: замена натяжителя + ролика ремня генератора
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Неделя 4</div>
+        <div class="tl-title">APK + фото + объявление</div>
+        <div class="tl-desc">
+          APK после всех ремонтов<br>
+          Фото при дневном свете снаружи<br>
+          Объявление на Marktplaats + FB украинские группы
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-week">Неделя 5–7</div>
+        <div class="tl-title">Продажа</div>
+        <div class="tl-desc">
+          Цена старт: €2 299<br>
+          Готовность торговаться до: €2 050<br>
+          Целевой покупатель: украинцы в NL, студенты, первая машина
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">💡 Советы по продаже</div>
+    <div class="tip">
+      <strong>Marktplaats:</strong> пиши "APK nieuw, onderhoudsboekje aanwezig, hybrid battery werkt goed". Фото только при дневном свете.
+    </div>
+    <div class="tip">
+      <strong>Facebook группы:</strong> "Украінці в Нідерландах", "Авто Нідерланди" — там быстро и без торга до нуля.
+    </div>
+    <div class="tip warn">
+      <strong>Не вкладывай</strong> в покраску дверей или полировку кузова — не отобьётся на машине такого класса.
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">HONDA CIVIC 79-ZP-LD · ФЛИП-ТРЕКЕР · 2026</div>
+
+<script>
+  // ====== TASKS DATA ======
+  const tasks = [
+    {
+      id: 'egr',
+      title: 'Почистить EGR клапан (P0404)',
+      desc: 'Снять, почистить карбклинером, сбросить ошибку сканером. Проехать 30 км — если не вернулась, готово.',
+      who: 'friend',
+      cost: 'Бесплатно',
+      priority: 'high',
+      done: false
+    },
+    {
+      id: 'headlights',
+      title: 'Полировка фар',
+      desc: 'Наждачка 400→800→1500→2000 (мокрая) → полировочная паста → защитный лак. ~2 часа работы.',
+      who: 'you',
+      cost: 'Уже куплено',
+      priority: 'high',
+      done: false
+    },
+    {
+      id: 'interior',
+      title: 'Чистка салона',
+      desc: 'Valma Interior Clean + пылесос. Без запаха — покупатели проверяют сразу.',
+      who: 'you',
+      cost: 'Уже куплено',
+      priority: 'medium',
+      done: false
+    },
+    {
+      id: 'arches',
+      title: 'Ремонт арок (сварка)',
+      desc: 'Вырезать гнилое → вварить заплатку 1.5–2 мм → Tectyl антикор изнутри → грунт+краска B536P снаружи. Шов непрерывный!',
+      who: 'friend',
+      cost: '~€50 материалы',
+      priority: 'high',
+      done: false
+    },
+    {
+      id: 'tensioner',
+      title: 'Натяжитель + ролик ремня',
+      desc: 'Заказать Dayco или Gates (~€35). 30–40 минут работы. Заодно осмотреть сам ремень.',
+      who: 'friend',
+      cost: '~€35',
+      priority: 'medium',
+      done: false
+    },
+    {
+      id: 'apk',
+      title: 'APK (техосмотр)',
+      desc: 'Только после арок и EGR! Повторный APK тоже стоит €40 — не рискуй ехать не готовым.',
+      who: 'both',
+      cost: '~€40',
+      priority: 'high',
+      done: false
+    },
+    {
+      id: 'photos',
+      title: 'Фото для объявления',
+      desc: 'При дневном свете, снаружи. Кузов, салон, моторный отсек, документы, APK. Минимум 15 фото.',
+      who: 'you',
+      cost: 'Бесплатно',
+      priority: 'medium',
+      done: false
+    },
+    {
+      id: 'listing',
+      title: 'Объявление на Marktplaats + FB',
+      desc: 'Цена €2 299. Указать: APK nieuw, hybrid battery werkt goed. Дублировать в украинские группы FB.',
+      who: 'you',
+      cost: '€0–20',
+      priority: 'medium',
+      done: false
+    }
+  ];
+
+  const whoLabels = {
+    you: ['👤 Ты', 'ct-you'],
+    friend: ['🔧 Друг', 'ct-friend'],
+    both: ['👥 Вместе', 'ct-both']
+  };
+
+  // Load saved state
+  const saved = JSON.parse(localStorage.getItem('civic-tasks') || '{}');
+  tasks.forEach(t => { if (saved[t.id]) t.done = true; });
+
+  function saveTasks() {
+    const s = {};
+    tasks.forEach(t => { s[t.id] = t.done; });
+    localStorage.setItem('civic-tasks', JSON.stringify(s));
+  }
+
+  function renderTasks() {
+    const container = document.getElementById('task-list');
+    container.innerHTML = '';
+    tasks.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'check-item';
+      div.onclick = () => {
+        t.done = !t.done;
+        saveTasks();
+        renderTasks();
+        updateProgress();
+      };
+      const [whoLabel, whoClass] = whoLabels[t.who];
+      div.innerHTML = `
+        <div class="check-box ${t.done ? 'checked' : ''}"></div>
+        <div style="flex:1">
+          <div class="check-title ${t.done ? 'done' : ''}">${t.title}</div>
+          <div class="check-desc">${t.desc}</div>
+          <div class="check-meta">
+            <span class="check-tag ${whoClass}">${whoLabel}</span>
+            <span class="check-tag ct-${t.cost === 'Бесплатно' || t.cost === 'Уже куплено' ? 'free' : 'paid'}">${t.cost}</span>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function updateProgress() {
+    const done = tasks.filter(t => t.done).length;
+    const total = tasks.length;
+    const pct = Math.round(done / total * 100);
+
+    document.getElementById('task-pct').textContent = pct + '%';
+    document.getElementById('task-bar').style.width = pct + '%';
+
+    if (document.getElementById('ov-pct')) {
+      document.getElementById('ov-pct').textContent = pct + '%';
+      document.getElementById('ov-bar').style.width = pct + '%';
+    }
+
+    // Overview tasks preview
+    const preview = document.getElementById('ov-tasks-preview');
+    if (preview) {
+      const pending = tasks.filter(t => !t.done).slice(0, 3);
+      preview.innerHTML = pending.map(t => `
+        <div class="row">
+          <div class="row-left">
+            <div class="row-name" style="font-size:13px">${t.title}</div>
+            <div class="row-note">${whoLabels[t.who][0]} · ${t.cost}</div>
+          </div>
+          <div style="color:var(--orange); font-size:11px; font-family:'IBM Plex Mono',monospace; white-space:nowrap">⏳ Ждёт</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // ====== SIMULATOR ======
+  let simMonths = 1;
+  const baseCost = 2127; // confirmed expenses only
+  const futureFixed = 125; // arches + tensioner + APK approx
+
+  function setMonths(n, btn) {
+    simMonths = n;
+    document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateSim();
+  }
+
+  function updateSim() {
+    const price = parseInt(document.getElementById('sim-slider').value);
+    document.getElementById('sim-price-lbl').textContent = '€' + price.toLocaleString('ru');
+
+    const totalIns = baseCost + (simMonths - 1) * 200; // may already counted
+    const total = totalIns + futureFixed;
+    const profit = price - total;
+    const breakeven = total;
+
+    document.getElementById('sim-total').textContent = '€' + total.toLocaleString('ru');
+
+    const profitEl = document.getElementById('sim-profit');
+    profitEl.textContent = (profit >= 0 ? '+' : '−') + '€' + Math.abs(profit).toLocaleString('ru');
+    profitEl.style.color = profit >= 0 ? 'var(--green)' : 'var(--red)';
+
+    document.getElementById('sim-breakeven').textContent = '€' + breakeven.toLocaleString('ru');
+
+    const verdictEl = document.getElementById('sim-verdict');
+    if (price < breakeven - 200) { verdictEl.textContent = '❌ Большой убыток'; verdictEl.style.color = 'var(--red)'; }
+    else if (price < breakeven) { verdictEl.textContent = '⚠️ Небольшой минус'; verdictEl.style.color = 'var(--orange)'; }
+    else if (price < breakeven + 200) { verdictEl.textContent = '✅ В ноль / слабый плюс'; verdictEl.style.color = 'var(--green)'; }
+    else if (price < breakeven + 400) { verdictEl.textContent = '👍 Хорошо!'; verdictEl.style.color = 'var(--green)'; }
+    else { verdictEl.textContent = '⏳ Реалистично?'; verdictEl.style.color = 'var(--text2)'; }
+
+    // Update overview card
+    const ovProfit = price - baseCost - futureFixed;
+    const ovEl = document.getElementById('ov-profit-val');
+    const ovCard = document.getElementById('ov-profit-card');
+    if (ovEl) {
+      ovEl.textContent = (ovProfit >= 0 ? '+' : '−') + '€' + Math.abs(ovProfit).toLocaleString('ru');
+      ovEl.style.color = ovProfit >= 0 ? 'var(--green)' : 'var(--red)';
+      ovCard.style.borderColor = ovProfit >= 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('ov-profit-sub').textContent = ovProfit >= 0 ? '🟢 В плюсе' : '🔴 В убытке';
+    }
+    if (document.getElementById('ov-sale-lbl')) {
+      document.getElementById('ov-sale-lbl').textContent = '€' + price.toLocaleString('ru');
+    }
+  }
+
+  // ====== TABS ======
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    event.target.classList.add('active');
+    updateProgress();
+  }
+
+  // ====== INIT ======
+  document.getElementById('sim-slider').addEventListener('input', updateSim);
+  renderTasks();
+  updateProgress();
+  updateSim();
+</script>
+</body>
+</html>
